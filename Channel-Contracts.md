@@ -1,8 +1,9 @@
 # Channel Contracts
 
-The channel contract layer is the core of TinyChannels. It keeps provider I/O
-portable while preserving enough platform detail for OpenHuman to route,
-thread, retry, and observe messages correctly.
+The channel contract layer is the core of TinyChannels. The v2 model keeps
+provider I/O portable while preserving enough platform detail for OpenHuman to
+route, thread, retry, and observe messages correctly. The exact wire contract
+and migration inventory are in the [v2 specification](https://github.com/tinyhumansai/tinychannels/blob/main/docs/spec/contract-v2.md).
 
 ## Legacy Channel Trait
 
@@ -23,16 +24,18 @@ can migrate incrementally.
 
 ## Normalized Inbound Envelope
 
-`ChannelInboundEnvelope` is the newer inbound contract. It includes:
+`ChannelInboundEnvelope` is the normalized inbound contract. It includes:
 
 - `channel` - `ChannelRef` with channel id and optional account id.
 - `message_id` - provider message id.
 - `conversation` - `ConversationRef` with kind, id, scope, parent, thread, and
   topic fields.
 - `sender` - `SenderRef` with ids, name, bot flag, and roles.
-- `text` - message text.
+- `parts` - ordered typed content such as text, image, video, audio, file,
+  voice note, sticker, location, contact, buttons, poll, and native data.
+- `text` - compatibility projection retained during migration.
 - `access` - DM/group/mention authorization facts.
-- `media` - ordered media references.
+- `media` - compatibility projection of media references.
 - `raw` - optional provider payload for diagnostics or adapter-specific needs.
 
 Legacy helpers project between `ChannelMessage` and `ChannelInboundEnvelope`.
@@ -41,7 +44,14 @@ legacy `thread_ts` values.
 
 ## Normalized Outbound Intent
 
-`ChannelOutboundIntent` is the logical outbound send request:
+`ChannelOutboundIntent` is the logical outbound send request. Its ordered
+`OutboundContentPart` values carry typed content and voice output; media must
+not be encoded in `[IMAGE:]`, `[FILE:]`, or `[VOICE:]` text by v2 adapters. A
+text part that literally contains those characters remains ordinary text.
+Some legacy provider paths still use marker strings; removing those paths is
+part of the unfinished provider migration.
+
+The intent carries:
 
 - `idempotency_key`
 - `channel_id`
@@ -71,15 +81,18 @@ ids from message, chat, room, conversation, JID, and poll fields.
 
 ## Capabilities
 
-Provider capability data is split by concern:
+`ChannelCapabilities` is the single v2 capability declaration for one
+configured provider account. It includes:
 
-- `ChannelStaticCapabilities` describes feature support such as polls,
-  reactions, edits, threads, media, and native commands.
-- `ChannelPresentationCapabilities` describes text limits, length unit,
-  markdown dialect, edit support, and action layout constraints.
-- `DurableFinalDeliveryCapability` describes whether a provider can guarantee
-  durable final delivery for text, media, polls, payloads, replies, threads,
-  reconciliation, hooks, batch sends, and commit timing.
+- typed content support and limits, including separate inbound/outbound voice;
+- event, addressing, action, text, delivery, and account facts;
+- an extension map for provider-specific facts that have no portable field.
+
+`ChannelStaticCapabilities` and `ChannelPresentationCapabilities` remain as
+legacy projections from that descriptor. `DurableFinalDeliveryCapability`
+describes durable-final support for text, media, polls, payloads, replies,
+threads, reconciliation, hooks, batch sends, and commit timing. Do not treat
+the legacy projections as additional provider declarations.
 
 ## Adapter Traits
 
@@ -97,3 +110,8 @@ instead of growing the legacy `Channel` trait:
 
 Adapters send normalized inbound envelopes into a `ChannelInboundSink` and
 return normalized receipts from outbound sends.
+
+The traits are available, but most built-in provider implementations have not
+yet migrated from `Channel`. A provider is not v2-conformant solely because
+these shared types exist; conformance must be demonstrated for every declared
+capability.

@@ -10,6 +10,12 @@ The repository `README.md` is the short product overview. This wiki is the
 implementation-oriented companion: what each surface owns, how to set up the
 crate, how providers fit together, and where OpenHuman plugs in.
 
+The v2 contracts and adapter APIs are present, but most built-in direct
+providers have not yet migrated from the legacy `Channel` trait. The normative
+[contract specification](https://github.com/tinyhumansai/tinychannels/blob/main/docs/spec/contract-v2.md)
+tracks the boundary and its implementation status; capability claims require
+provider-specific conformance evidence.
+
 - crate: `tinychannels` (Rust 2024 edition, GPL-3.0-only)
 - crates.io: <https://crates.io/crates/tinychannels>
 - docs.rs: <https://docs.rs/tinychannels>

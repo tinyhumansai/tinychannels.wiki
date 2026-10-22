@@ -1,8 +1,10 @@
 # Architecture
 
 TinyChannels separates channel-specific I/O from OpenHuman-owned runtime
-behavior. Providers can live in this crate because they depend on portable
-contracts instead of application internals.
+behavior. The v2 boundary uses portable typed contracts, while the migration
+from legacy provider traits is ongoing. The [v2 contract specification](https://github.com/tinyhumansai/tinychannels/blob/main/docs/spec/contract-v2.md)
+is normative for wire behavior and explicitly distinguishes implemented
+surfaces from target behavior.
 
 ## Layered Model
 
@@ -40,8 +42,8 @@ contracts instead of application internals.
                     |                                       |
                     v                                       v
         +------------------------+              +------------------------+
-        | Channel contracts      |              | Relay action contract  |
-        | envelope, intent,      |              | send, passthrough,     |
+        | v2 channel contracts   |              | Relay action contract  |
+        | typed parts, intent,   |              | send, passthrough,     |
         | receipt, capabilities  |              | inbound ack            |
         +-----------+------------+              +-----------+------------+
                     |                                       |
@@ -121,3 +123,10 @@ controller JSON payloads), but newer code should normalize as early as possible:
 
 This lets OpenHuman migrate provider by provider without requiring a single
 large runtime rewrite.
+
+`ChannelCapabilities` is the v2 descriptor for a configured account. The
+legacy static and presentation capability structs are derived projections;
+new adapter code should declare the v2 descriptor once. The direct-provider
+adapter traits are implemented, but most built-in providers still use the
+legacy `Channel` trait. Treat this as transitional architecture until provider
+conformance coverage proves the migration is complete.

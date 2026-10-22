@@ -9,13 +9,15 @@ This page is the master index of TinyChannels functionality.
   idempotency support.
 - `ChannelInboundEnvelope` - normalized inbound message event.
 - `ChannelOutboundIntent` - normalized outbound send request.
+- `ContentPart` / `OutboundContentPart` - ordered typed content, including
+  voice notes; media is represented by typed references, not marker strings.
 - `OutboundPayload` - text, media, voice, files, poll, presentation blocks, or
   native channel data.
 - `MessageReceipt` - normalized platform result for one logical send.
-- `ChannelStaticCapabilities` - chat, poll, reaction, edit, reply, thread,
-  media, command, and streaming support flags.
-- `ChannelPresentationCapabilities` - text limits, length units, markdown
-  dialect, action layout limits, and edit support.
+- `ChannelCapabilities` (version 2) - one configured account's content, voice,
+  event, addressing, action, text, delivery, and account facts.
+- `ChannelStaticCapabilities` and `ChannelPresentationCapabilities` - frozen
+  v1 projections for legacy consumers; they are not independent declarations.
 
 See [Channel Contracts](Channel-Contracts).
 
@@ -33,6 +35,11 @@ See [Channel Contracts](Channel-Contracts).
   - `ChannelEdit`
   - `ChannelDelete`
   - `ChannelStreamingDraft`
+
+The adapter contract and v2 capability descriptor are available, but provider
+migration is still in progress. Most built-in provider implementations still
+implement the legacy `Channel` trait; the existence of the contract does not
+mean every provider passes v2 conformance yet.
 
 ## Host Capabilities
 
@@ -110,3 +117,12 @@ Exported providers include:
 - `YuanbaoChannel`
 
 See [Providers](Providers).
+
+## Contract and Migration Status
+
+The normative target, compatibility rules, and inventory of implemented versus
+proposed fields are in [the v2 contract specification](https://github.com/tinyhumansai/tinychannels/blob/main/docs/spec/contract-v2.md).
+Use that document for wire semantics. Use the pages linked above for the
+current crate APIs. Do not infer provider support from the presence of a
+contract type: each configured provider needs an adapter declaration and
+conformance evidence before a capability is promised.

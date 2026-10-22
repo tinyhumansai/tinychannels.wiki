@@ -1,6 +1,8 @@
 # Delivery
 
 `src/delivery/` owns durable outbound delivery state and retry policy.
+It operates on typed `ChannelOutboundIntent` values and negotiates the request
+against the configured account's v2 `ChannelCapabilities` before delivery.
 
 ## Goals
 
@@ -29,6 +31,11 @@ against adapter-advertised capabilities.
 
 `negotiate_delivery_durability` downgrades to best effort when required
 capabilities are missing.
+
+The capability declaration is a provider's statement, not proof of behavior.
+Only promise required durability when the provider's conformance coverage
+verifies enqueue ordering, retry behavior, and unknown-send reconciliation for
+the relevant payload and address shape.
 
 ## Queue State Machine
 
